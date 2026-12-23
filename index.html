@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#120b19">
+  <title>Только мы вдвоём — маленькая история о любви</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="stage" class="stage">
+    <div id="shell" class="game-shell" aria-label="Игра Только мы вдвоём">
+      <canvas id="game" role="img" aria-label="Уютная комната зимним вечером. Парень в чёрной куртке и очках заботится о девушке в белом платье с длинными чёрными волосами."></canvas>
+      <div class="scene-shade" aria-hidden="true"></div>
+
+      <!-- Верхняя панель -->
+      <header class="hud" id="hud">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 20.3C7.2 17 3 13.6 3 9.2 3 6.3 5.2 4.2 7.9 4.2c1.7 0 3.2.8 4.1 2.2.9-1.4 2.4-2.2 4.1-2.2C18.8 4.2 21 6.3 21 9.2c0 4.4-4.2 7.8-9 11.1Z"/></svg>
+          </div>
+          <div class="brand-text">
+            <h1>Только мы вдвоём</h1>
+            <p>наша маленькая история</p>
+          </div>
+        </div>
+
+        <div class="meter-card">
+          <div class="meter-top">
+            <span class="meter-label"><span class="tiny-heart" aria-hidden="true">♥</span> Близость</span>
+            <span class="stage-pill" id="stageName">Искра</span>
+            <span class="pct" id="closenessPct">0%</span>
+          </div>
+          <div class="bar closeness-bar" role="progressbar" aria-label="Близость" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="closenessBar">
+            <div class="bar-fill" id="closenessFill"></div>
+            <div class="bar-shine" aria-hidden="true"></div>
+          </div>
+          <div class="meter-bottom">
+            <span class="stage-hint" id="stageHint">Подойди к ней, скажи комплимент или подари что-нибудь</span>
+            <span class="mood" title="Настроение любимой">
+              <span class="mood-word">настроение</span>
+              <span class="mood-bar"><span id="moodFill"></span></span>
+              <span class="mood-label" id="moodLabel">спокойная</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="hud-actions">
+          <button class="icon-btn" id="soundBtn" type="button" aria-label="Выключить звук" title="Звук">
+            <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.2l4.3 3.6V5.9L7.2 9.5H4Z"/><path d="M15 9c1.2 1.1 1.2 4.9 0 6M17.6 6.4c2.5 2.4 2.5 8.8 0 11.2"/></svg>
+            <svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.2l4.3 3.6V5.9L7.2 9.5H4Z"/><path d="m15.5 9.5 5 5m0-5-5 5"/></svg>
+          </button>
+          <button class="icon-btn" id="helpBtn" type="button" aria-label="Как играть" title="Как играть">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 9.2a2.9 2.9 0 1 1 4.3 2.5c-1 .6-1.5 1.1-1.5 2.2"/><circle cx="12" cy="17.6" r="1" fill="currentColor" stroke="none"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Тост -->
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      <div id="proximityHint" class="proximity-hint">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M12 21l-5-5m5 5 5-5" transform="rotate(90 12 12)"/></svg>
+        <span>Подойди к любимой поближе</span>
+      </div>
+
+      <!-- Меню подарков -->
+      <section id="giftTray" class="gift-tray" aria-label="Выбери подарок" aria-hidden="true">
+        <div class="tray-head">
+          <div>
+            <h2>Что подарим любимой?</h2>
+            <p>Угадай её желание — это подарит больше нежности</p>
+          </div>
+          <button class="tray-close" id="trayClose" type="button" aria-label="Закрыть меню подарков">×</button>
+        </div>
+        <div class="tray-grid" id="trayGrid"></div>
+      </section>
+
+      <!-- Панель действий -->
+      <div class="action-wrap">
+        <nav class="action-bar" id="actionBar" aria-label="Действия">
+          <button class="action-btn" id="btnGift" type="button" data-action="gift" aria-expanded="false" aria-controls="giftTray">
+            <span class="action-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect x="3.5" y="9" width="17" height="4" rx="1.2"/><path d="M5 13v7.2h14V13M12 9v11.2"/><path d="M12 9C10.8 5.4 7 4.7 6.7 7c-.3 2 3 2.2 5.3 2Zm0 0c1.2-3.6 5-4.3 5.3-2 .3 2-3 2.2-5.3 2Z"/></svg>
+            </span>
+            <span class="action-text"><span class="action-name">Подарок</span><span class="action-sub">исполнить желание</span></span>
+            <kbd>E</kbd>
+            <span class="coolbar" aria-hidden="true"></span>
+          </button>
+          <button class="action-btn" id="btnCompliment" type="button" data-action="compliment">
+            <span class="action-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 5.5h16v11H10l-4.5 3.6v-3.6H4v-11Z"/><path d="M12 13.2c-2.3-1.6-3.9-2.8-3.9-4.3 0-1 .8-1.8 1.8-1.8.8 0 1.6.4 2.1 1.1.5-.7 1.3-1.1 2.1-1.1 1 0 1.8.8 1.8 1.8 0 1.5-1.6 2.7-3.9 4.3Z"/></svg>
+            </span>
+            <span class="action-text"><span class="action-name">Комплимент</span><span class="action-sub">сказать нежные слова</span></span>
+            <kbd>Q</kbd>
+            <span class="coolbar" aria-hidden="true"></span>
+          </button>
+          <button class="action-btn" id="btnHug" type="button" data-action="hug">
+            <span class="action-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="9" cy="6.2" r="2.5"/><circle cx="15.4" cy="6.8" r="2.5"/><path d="M4 20c.2-4.2 2.2-7.2 5-7.2 1.3 0 2.4.5 3.3 1.4.9-.9 2-1.4 3.3-1.4 2.8 0 4.8 3 5 7.2"/><path d="M8.7 15.2c1.3 1 2.5 2.2 3.6 3.7 1.1-1.5 2.3-2.7 3.6-3.7"/></svg>
+            </span>
+            <span class="action-text"><span class="action-name">Обнять</span><span class="action-sub">тепло и бережно</span></span>
+            <kbd>H</kbd>
+            <span class="coolbar" aria-hidden="true"></span>
+          </button>
+          <button class="action-btn" id="btnKiss" type="button" data-action="kiss">
+            <span class="action-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 18.6C8.2 15.8 4.5 12.8 4.5 9.2 4.5 6.9 6.3 5 8.5 5c1.4 0 2.7.7 3.5 1.9C12.8 5.7 14.1 5 15.5 5c2.2 0 4 1.9 4 4.2 0 3.6-3.7 6.6-7.5 9.4Z"/><path d="M9.3 10.7c.8.7 1.8.7 2.7 0"/></svg>
+            </span>
+            <span class="action-text"><span class="action-name">Поцеловать</span><span class="action-sub">когда она готова</span></span>
+            <kbd>K</kbd>
+            <span class="lock-badge" id="kissLock" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>с 25%</span>
+            <span class="coolbar" aria-hidden="true"></span>
+          </button>
+        </nav>
+        <p class="action-note" id="actionNote">A / D — идти · подойди к ней и выбери нежность</p>
+      </div>
+
+      <!-- Сенсорное управление -->
+      <div class="touch-move" id="touchMove" aria-hidden="true">
+        <button type="button" data-dir="left" aria-label="Идти влево">‹</button>
+        <button type="button" data-dir="right" aria-label="Идти вправо">›</button>
+      </div>
+
+      <!-- Заглавный экран -->
+      <section class="overlay intro" id="intro">
+        <div class="intro-card">
+          <span class="eyebrow">маленькая история для двоих</span>
+          <h2 class="intro-title">Только мы<br><em>вдвоём</em></h2>
+          <p class="lead">Тёплый вечер, снег за окном и целый мир, в котором есть только ты и она. Заботься, обнимай, целуй и исполняй её маленькие желания.</p>
+          <ul class="intro-points">
+            <li><span class="pt-ico">♥</span><div><b>Заботься</b><small>дари подарки и говори нежные слова</small></div></li>
+            <li><span class="pt-ico">☁</span><div><b>Будь рядом</b><small>обнимай и целуй, когда она готова</small></div></li>
+            <li><span class="pt-ico">✦</span><div><b>Дойди до 100%</b><small>и открой главное признание</small></div></li>
+          </ul>
+          <div class="intro-buttons">
+            <button id="startBtn" class="btn-primary" type="button"><span id="startBtnText">Начать свидание</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-6 6 6-6 6"/></svg></button>
+            <button id="freshBtn" class="btn-link" type="button" hidden>Начать заново</button>
+          </div>
+          <p class="intro-keys"><kbd>A</kbd><kbd>D</kbd> — идти <span>·</span> <kbd>E</kbd> подарок <span>·</span> <kbd>Q</kbd> комплимент <span>·</span> <kbd>H</kbd> объятия <span>·</span> <kbd>K</kbd> поцелуй</p>
+        </div>
+      </section>
+
+      <!-- Помощь -->
+      <section class="overlay help is-hidden" id="helpModal" aria-hidden="true">
+        <div class="help-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+          <button class="panel-close" id="helpClose" type="button" aria-label="Закрыть">×</button>
+          <span class="eyebrow">подсказка</span>
+          <h2 id="helpTitle">Как сделать её счастливой</h2>
+          <div class="help-grid">
+            <div class="help-item"><span class="help-k">A D</span><div><b>Идти</b><p>Стрелки или A / D. W / S — немного изменить положение в комнате. Чем крепче близость, тем сильнее она тянется за тобой следом.</p></div></div>
+            <div class="help-item"><span class="help-k">E</span><div><b>Подарок</b><p>Угадай желание из облачка над её головой — за исполненное желание близость растёт быстрее.</p></div></div>
+            <div class="help-item"><span class="help-k">Q</span><div><b>Комплимент</b><p>Нежные слова поднимают настроение и немного сближают.</p></div></div>
+            <div class="help-item"><span class="help-k">H</span><div><b>Объятия</b><p>Крепкие, бережные объятия. Особенно помогают, если ей немного не хватает тепла.</p></div></div>
+            <div class="help-item"><span class="help-k">K</span><div><b>Поцелуй</b><p>Доступен с 25% близости, когда настроение не ниже 40. Если она не готова — просто согрей её заботой.</p></div></div>
+            <div class="help-item"><span class="help-k">♥</span><div><b>Привязанность</b><p>Наполни сердце до 100%. С ростом близости между вами загорается нить: она идёт за тобой, тоскует вдали и сама тянется обняться. Рядом с тобой её настроение согревается, а в разлуке остывает всё быстрее.</p></div></div>
+          </div>
+          <button class="btn-primary help-ok" id="helpOk" type="button">Понятно, иду обнимать</button>
+        </div>
+      </section>
+
+      <!-- Финал -->
+      <section class="overlay finale is-hidden" id="finale" aria-hidden="true">
+        <div class="finale-card">
+          <span class="eyebrow">100% близости · навсегда</span>
+          <div class="finale-heart" aria-hidden="true">♥</div>
+          <h2>Ты — моё самое любимое<br><em>место на земле</em></h2>
+          <p class="lead">Спасибо за этот вечер. За тёплые руки, тихий смех и сердце, которое бьётся чаще рядом с тобой.</p>
+          <div class="stats-grid">
+            <div class="stat"><span class="stat-ico">◷</span><b id="statTime">0:00</b><small>вдвоём</small></div>
+            <div class="stat"><span class="stat-ico">☁</span><b id="statHugs">0</b><small>объятий</small></div>
+            <div class="stat"><span class="stat-ico">♥</span><b id="statKisses">0</b><small>поцелуев</small></div>
+            <div class="stat"><span class="stat-ico">✦</span><b id="statGifts">0</b><small>подарков и слов</small></div>
+          </div>
+          <div class="finale-actions">
+            <button id="stayBtn" class="btn-primary" type="button">Остаться вдвоём</button>
+            <button id="restartBtn" class="btn-ghost" type="button">Начать заново</button>
+          </div>
+          <p class="finale-sign">Только ты и я. Всегда.</p>
+        </div>
+      </section>
+
+      <div id="rotateHint" class="rotate-hint">
+        <div><span>↻</span><p>Поверни телефон горизонтально — так уютнее</p></div>
+      </div>
+      <div id="srLive" class="sr-only" aria-live="polite"></div>
+    </div>
+  </main>
+
+  <script src="js/audio.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/backdrop.js"></script>
+  <script src="js/girl.js"></script>
+  <script src="js/guy.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
