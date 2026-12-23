@@ -24,17 +24,28 @@
     p.bezierCurveTo(X(396), 226, X(388), 138, X(386), 64);
     p.closePath();
   }
-  function windowOpenClip(c) {
+  // Всё, кроме занавесок: страница минус оба полотна (evenodd).
+  // Окно (рама, небо, переплёты) рисуется только там, где его не закрывают шторы,
+  // поэтому рама не просвечивает сквозь полупрозрачную ткань.
+  function clipOutsideCurtains(c) {
     const p = new Path2D();
-    const cxm = (WIN.x0 + WIN.x1) / 2;
-    p.moveTo(WIN.x0, WIN.bottom);
-    p.lineTo(WIN.x0, WIN.baseY);
-    p.arc(cxm, WIN.baseY, WIN.r, Math.PI, TAU, false);
-    p.lineTo(WIN.x1, WIN.bottom);
-    p.closePath();
+    p.rect(0, 0, W, H);
     curtainPathInto(p, false);
     curtainPathInto(p, true);
     c.clip(p, 'evenodd');
+  }
+  // Открытая часть окна: внутри проёма И не под занавесками
+  // (пересечение двух отсечений; evenodd на объединённом контуре так не умеет)
+  function windowOpenClip(c) {
+    const a = new Path2D();
+    const cxm = (WIN.x0 + WIN.x1) / 2;
+    a.moveTo(WIN.x0, WIN.bottom);
+    a.lineTo(WIN.x0, WIN.baseY);
+    a.arc(cxm, WIN.baseY, WIN.r, Math.PI, TAU, false);
+    a.lineTo(WIN.x1, WIN.bottom);
+    a.closePath();
+    c.clip(a);
+    clipOutsideCurtains(c);
   }
 
   function drawWindowBars(c, withSill) {
@@ -197,6 +208,10 @@
   }
 
   function drawWindow(c, R) {
+    // окно целиком уходит «под» шторы: там, где лежит ткань, окно не рисуется вовсе
+    c.save();
+    clipOutsideCurtains(c);
+
     // тень на стене вокруг окна
     c.save();
     archPath(c, 442, 850, 298, 210, 420); c.fillStyle = 'rgba(10, 5, 18, .34)'; c.fill();
@@ -249,6 +264,7 @@
     c.fillStyle = '#b77c62'; c.beginPath(); c.moveTo(798, sillY - 12); c.lineTo(818, sillY - 12); c.lineTo(815, sillY); c.lineTo(801, sillY); c.closePath(); c.fill();
     const succ = [[808, -14, -0.9, 8], [808, -14, 0.1, 10], [808, -14, 0.9, 8], [808, -14, -0.4, 9], [808, -14, 0.5, 9]];
     succ.forEach(([sx, sy, rot, l]) => leaf(c, sx, sillY - 11, l, 4, rot, '#457a6a', '#8bbda0'));
+    c.restore();
   }
 
   function curtainPanel(c) {
